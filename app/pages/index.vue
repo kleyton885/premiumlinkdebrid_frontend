@@ -2,6 +2,16 @@
   const config = useRuntimeConfig()
   const siteUrl = String(config.public.siteUrl || 'https://www.premiumlinkdebrid.xyz').replace(/\/+$/, '')
 
+  const popularHosters = [
+    { domain: 'mega.nz', name: 'Mega', blurb: 'Generate a download link from a supported Mega.nz file URL.' },
+    { domain: 'emload.com', name: 'Emload', blurb: 'Use the Emload premium link generator, leecher and downloader workflow.' },
+    { domain: 'jumploads.com', name: 'Jumploads', blurb: 'Create a Jumploads download link through the debrid-style generator.' },
+    { domain: 'kshared.com', name: 'Kshared', blurb: 'Generate a Kshared premium link when the hoster is online.' },
+    { domain: 'depositfiles.com', name: 'DepositFiles', blurb: 'Try the DepositFiles premium link generator as a guest.' },
+    { domain: 'filespace.com', name: 'Filespace', blurb: 'Generate a Filespace download link with guest access.' },
+    { domain: '1fichier.com', name: '1fichier', blurb: 'Use the 1fichier premium link generator for supported file URLs.' },
+  ]
+
   const faqs = [
     {
       question: 'What is a premium link generator?',
@@ -10,6 +20,10 @@
     {
       question: 'Which file hosters does PremiumLinkDebrid support?',
       answer: 'The supported hosters list on this page shows the domains currently available. Choose a hoster to see its live status and hoster-specific link-generation guide. Support can change as hosters become available or unavailable.',
+    },
+    {
+      question: 'Does PremiumLinkDebrid work with Mega, Emload, Jumploads, Kshared, DepositFiles, Filespace and 1fichier?',
+      answer: 'Yes. These are among the supported hosters. Open the hoster page for a Mega premium link generator, Emload premium link generator, Emload leecher, Jumploads downloader, Kshared debrid, DepositFiles generator, Filespace generator or 1fichier premium link generator. Availability depends on the hoster live status and guest limits.',
     },
     {
       question: 'Can I use this as a debrid or leecher for supported hosters?',
@@ -42,26 +56,57 @@
     })),
   }
 
+  const pageTitle = 'Premium Link Generator: Mega, Emload, Jumploads & More | PremiumLinkDebrid'
+  const pageDescription = 'Generate premium links from Mega, Emload, Jumploads, Kshared, DepositFiles, Filespace, 1fichier and more. Guest debrid link generator — no account required.'
+  const keywords = [
+    'premium link generator',
+    'debrid',
+    'leecher',
+    'downloader',
+    'Mega premium link generator',
+    'Emload premium link generator',
+    'Emload leecher',
+    'Emload debrid',
+    'Emload downloader',
+    'Jumploads premium link generator',
+    'Kshared premium link generator',
+    'DepositFiles premium link generator',
+    'Filespace premium link generator',
+    '1fichier premium link generator',
+  ].join(', ')
+
+  const structuredWebsite = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    'name': 'PremiumLinkDebrid',
+    'url': `${siteUrl}/`,
+    'description': pageDescription,
+  }
+
+  const structuredItemList = {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    'name': 'Popular premium link generators',
+    'itemListElement': popularHosters.map((hoster, index) => ({
+      '@type': 'ListItem',
+      'position': index + 1,
+      'name': `${hoster.name} premium link generator`,
+      'url': `${siteUrl}/generator/${hoster.domain}`,
+    })),
+  }
+
   useHead({
-    title: 'Premium Link Generator for Supported Hosters | PremiumLinkDebrid',
+    title: pageTitle,
     meta: [
-      {
-        name: 'description',
-        content: 'Generate download links from supported file hosters with PremiumLinkDebrid, a guest-friendly debrid link generator. Browse hoster status and get started without an account.',
-      },
+      { name: 'description', content: pageDescription },
+      { name: 'keywords', content: keywords },
       { property: 'og:type', content: 'website' },
       { property: 'og:url', content: `${siteUrl}/` },
-      { property: 'og:title', content: 'Premium Link Generator for Supported Hosters | PremiumLinkDebrid' },
-      {
-        property: 'og:description',
-        content: 'Generate download links from supported hosters with a debrid-style link generator. Check live hoster status and use guest access with daily limits.',
-      },
+      { property: 'og:title', content: pageTitle },
+      { property: 'og:description', content: pageDescription },
       { name: 'twitter:card', content: 'summary' },
-      { name: 'twitter:title', content: 'Premium Link Generator for Supported Hosters | PremiumLinkDebrid' },
-      {
-        name: 'twitter:description',
-        content: 'Generate download links from supported hosters. Check live status and try the debrid-style guest generator.',
-      },
+      { name: 'twitter:title', content: pageTitle },
+      { name: 'twitter:description', content: pageDescription },
     ],
     link: [
       { rel: 'canonical', href: `${siteUrl}/` },
@@ -70,6 +115,14 @@
       {
         type: 'application/ld+json',
         innerHTML: JSON.stringify(structuredFaq),
+      },
+      {
+        type: 'application/ld+json',
+        innerHTML: JSON.stringify(structuredWebsite),
+      },
+      {
+        type: 'application/ld+json',
+        innerHTML: JSON.stringify(structuredItemList),
       },
     ],
   })
@@ -148,6 +201,52 @@
 
     <section class="mt-8">
       <h2 class="text-h5 font-weight-bold mb-3">
+        Popular premium link generators
+      </h2>
+
+      <p class="text-body-1 text-medium-emphasis mb-4">
+        Start with a dedicated page for the most requested hosters: Mega, Emload, Jumploads, Kshared, DepositFiles, Filespace and 1fichier.
+      </p>
+
+      <v-row dense>
+        <v-col
+          v-for="hoster in popularHosters"
+          :key="hoster.domain"
+          cols="12"
+          md="4"
+          sm="6"
+        >
+          <NuxtLink
+            class="text-decoration-none"
+            :to="`/generator/${hoster.domain}`"
+          >
+            <v-card
+              class="h-100 pa-4"
+              rounded="lg"
+              variant="tonal"
+            >
+              <div class="d-flex align-center ga-3 mb-2">
+                <HosterIcon
+                  :domain="hoster.domain"
+                  :size="28"
+                />
+
+                <div class="text-subtitle-1 font-weight-medium">
+                  {{ hoster.name }} premium link generator
+                </div>
+              </div>
+
+              <p class="text-caption text-medium-emphasis mb-0">
+                {{ hoster.blurb }}
+              </p>
+            </v-card>
+          </NuxtLink>
+        </v-col>
+      </v-row>
+    </section>
+
+    <section class="mt-8">
+      <h2 class="text-h5 font-weight-bold mb-3">
         How the premium link generator works
       </h2>
 
@@ -160,7 +259,7 @@
       </h2>
 
       <p class="text-body-1 text-medium-emphasis">
-        PremiumLinkDebrid supports multiple file-hosting services. Browse the hoster list for current availability, then open a hoster page for its premium link generator, debrid-style workflow, and usage guidance. Guest requests have daily limits, and some downloads require completing the ad steps shown with the result.
+        PremiumLinkDebrid supports multiple file-hosting services, including Mega, Emload, Jumploads, Kshared, DepositFiles, Filespace and 1fichier. Browse the hoster list for current availability, then open a hoster page for its premium link generator, debrid-style workflow, and usage guidance. Guest requests have daily limits, and some downloads require completing the ad steps shown with the result.
       </p>
     </section>
 
