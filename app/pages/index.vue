@@ -1,4 +1,7 @@
 <script lang="ts" setup>
+  const config = useRuntimeConfig()
+  const siteUrl = String(config.public.siteUrl || 'https://www.premiumlinkdebrid.xyz').replace(/\/+$/, '')
+
   const faqs = [
     {
       question: 'What is a premium link generator?',
@@ -47,6 +50,7 @@
         content: 'Generate download links from supported file hosters with PremiumLinkDebrid, a guest-friendly debrid link generator. Browse hoster status and get started without an account.',
       },
       { property: 'og:type', content: 'website' },
+      { property: 'og:url', content: `${siteUrl}/` },
       { property: 'og:title', content: 'Premium Link Generator for Supported Hosters | PremiumLinkDebrid' },
       {
         property: 'og:description',
@@ -58,6 +62,9 @@
         name: 'twitter:description',
         content: 'Generate download links from supported hosters. Check live status and try the debrid-style guest generator.',
       },
+    ],
+    link: [
+      { rel: 'canonical', href: `${siteUrl}/` },
     ],
     script: [
       {

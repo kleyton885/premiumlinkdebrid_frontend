@@ -10,6 +10,8 @@ export default defineNuxtConfig({
     backendUrl: process.env.NUXT_BACKEND_URL || 'https://www.premiumlinkdebrid.xyz',
     public: {
       siteName: 'PremiumLinkDebrid',
+      // Canonical public origin used for canonical links and sitemap.xml
+      siteUrl: process.env.NUXT_PUBLIC_SITE_URL || 'https://www.premiumlinkdebrid.xyz',
       // Seedbox download servers live at <srv>.<downloadDomain>
       downloadDomain: process.env.NUXT_DOWNLOAD_DOMAIN || 'premiumlinkdebrid.xyz',
     },

@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /dl/
+Disallow: /redirect/
+
+Sitemap: https://www.premiumlinkdebrid.xyz/sitemap.xml

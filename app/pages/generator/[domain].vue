@@ -1,5 +1,7 @@
 <script lang="ts" setup>
   const route = useRoute()
+  const config = useRuntimeConfig()
+  const siteUrl = String(config.public.siteUrl || 'https://www.premiumlinkdebrid.xyz').replace(/\/+$/, '')
   const { data: hosters, error: hostersError } = await useSupportedHosters()
   const requestedDomain = computed(() => {
     const value = route.params.domain
@@ -22,6 +24,7 @@
   })
   const pageTitle = computed(() => `${domain.value} Premium Link Generator & Debrid Leecher | PremiumLinkDebrid`)
   const pageDescription = computed(() => `Generate a download link from a supported ${domain.value} file URL with PremiumLinkDebrid. Guest access, live hoster status, and daily limits apply.`)
+  const canonicalUrl = computed(() => `${siteUrl}/generator/${encodeURIComponent(domain.value)}`)
 
   const faqs = computed(() => [
     {
@@ -59,12 +62,16 @@
     meta: [
       { name: 'description', content: pageDescription.value },
       { property: 'og:type', content: 'website' },
+      { property: 'og:url', content: canonicalUrl.value },
       { property: 'og:title', content: pageTitle.value },
       { property: 'og:description', content: pageDescription.value },
       { name: 'twitter:card', content: 'summary' },
       { name: 'twitter:title', content: pageTitle.value },
       { name: 'twitter:description', content: pageDescription.value },
       ...(hostersError.value ? [{ name: 'robots', content: 'noindex, nofollow' }] : []),
+    ],
+    link: [
+      ...(hostersError.value ? [] : [{ rel: 'canonical', href: canonicalUrl.value }]),
     ],
     script: [
       {
