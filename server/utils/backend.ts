@@ -97,6 +97,10 @@ interface ProxyJsonOptions {
   body?: unknown
   headers?: Record<string, string>
   timeout?: number
+  // Only forward the visitor IP to the WordPress backend. Cloudflare-proxied
+  // hosts (e.g. seedbox download servers) reject an inbound CF-Connecting-IP
+  // header with error 1000.
+  forwardClientIp?: boolean
 }
 
 export async function proxyJson (event: H3Event, url: string, options: ProxyJsonOptions = {}) {
@@ -109,7 +113,7 @@ export async function proxyJson (event: H3Event, url: string, options: ProxyJson
       body: options.body as Record<string, unknown> | undefined,
       headers: {
         accept: 'application/json',
-        ...clientIpHeaders(event),
+        ...(options.forwardClientIp === false ? {} : clientIpHeaders(event)),
         ...options.headers,
       },
       ignoreResponseError: true,

@@ -14,5 +14,5 @@ export default defineEventHandler(event => {
 
   const url = `https://${host.toLowerCase()}.${domain}/getDownloadLink2.php?id=${encodeURIComponent(uniqid)}`
 
-  return proxyJson(event, url, { timeout: 15_000 })
+  return proxyJson(event, url, { timeout: 15_000, forwardClientIp: false })
 })
