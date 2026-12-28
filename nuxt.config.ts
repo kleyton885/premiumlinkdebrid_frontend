@@ -3,14 +3,50 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-12-21',
   devtools: { enabled: true },
 
-  // ssr: false,
   modules: ['@nuxt/fonts', 'vuetify-nuxt-module', '@nuxt/eslint'],
+
+  runtimeConfig: {
+    // WordPress backend that hosts the /wp-json/api/* endpoints.
+    backendUrl: process.env.NUXT_BACKEND_URL || 'https://www.premiumlinkdebrid.xyz',
+    public: {
+      siteName: 'PremiumLinkDebrid',
+      // Seedbox download servers live at <srv>.<downloadDomain>
+      downloadDomain: process.env.NUXT_DOWNLOAD_DOMAIN || 'premiumlinkdebrid.xyz',
+    },
+  },
 
   app: {
     head: {
+      htmlAttrs: { lang: 'en' },
+      title: 'PremiumLinkDebrid — Premium Link Generator',
+      meta: [
+        { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+        { name: 'theme-color', content: '#1565C0' },
+        {
+          name: 'description',
+          content: 'Generate premium download links from supported file hosters. Free, no account required.',
+        },
+      ],
       link: [
         { rel: 'stylesheet', href: '/layers.css' },
+        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
+        { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32x32.png' },
+        { rel: 'icon', type: 'image/png', sizes: '16x16', href: '/favicon-16x16.png' },
+        { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' },
+        { rel: 'manifest', href: '/site.webmanifest' },
+        { rel: 'icon', href: '/favicon.ico', sizes: 'any' },
       ],
+    },
+  },
+
+  routeRules: {
+    '/dl/**': {
+      ssr: false,
+      headers: { 'X-Robots-Tag': 'noindex, nofollow' },
+    },
+    '/redirect/**': {
+      ssr: false,
+      headers: { 'X-Robots-Tag': 'noindex, nofollow' },
     },
   },
 

@@ -1,6 +1,26 @@
 # premiumlinkdebrid_frontend
 
-Scaffolded with Vuetify CLI.
+Guest-only frontend for the PremiumLinkDebrid premium link generator.
+
+## 🔗 Backend integration
+
+The browser talks only to this app. Nitro routes in `server/api/` proxy to the WordPress
+backend (`/wp-json/api/*`) and forward the visitor's public IP (`cf-connecting-ip` /
+`x-forwarded-for`) so guest quotas are tracked per visitor.
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `NUXT_BACKEND_URL` | `https://www.premiumlinkdebrid.xyz` | WordPress site hosting the `/wp-json/api/*` endpoints |
+| `NUXT_DOWNLOAD_DOMAIN` | `premiumlinkdebrid.xyz` | Domain of the seedbox download servers (`<srv>.<domain>`) |
+
+### Routes
+
+- `/` — link generator, guest daily limits and supported hosters list.
+- `/generator/:domain` — hoster-specific generator page with status, usage guide and FAQ.
+- `/dl/:uniqid/host/:host` — download page; polls `getDownloadLink2.php` through `/api/download/:host/:uniqid`.
+- `/redirect/:link` — ads redirect page; decodes the base64 target and validates it via `/api/check_ads_link`.
+
+## ❗️ Vuetify documentation
 
 ## ❗️ Documentation
 
