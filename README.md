@@ -86,7 +86,20 @@ Production layout:
 - `https://api.premiumlinkdebrid.xyz` → WordPress backend (`/var/www/premiumlinkdebrid/public`, `/wp-json/api/*`)
 - `https://premiumlinkdebrid.xyz` → `301` redirect to `www`
 
-The frontend lives outside the WordPress `public/` directory and runs as a systemd service on port `3002` (`3000`, `3001`, `7000` and `8000` are already used by other production projects on this server):
+The frontend lives outside the WordPress `public/` directory and runs as a systemd service on port `3002` (`3000`, `3001`, `7000` and `8000` are already used by other production projects on this server).
+
+Nuxt 4.7 requires Node `^22.22.3` (or `24.15+`). Install it isolated at `/opt/node22` so the existing nvm Node 20 projects are untouched and `www-data` can execute it (nvm under `/root` is not readable by the service user):
+
+```bash
+uname -m   # x86_64 -> linux-x64; aarch64 -> linux-arm64
+NODE_VER=$(curl -fsSL https://nodejs.org/dist/index.json | grep -o '"version":"v22\.[0-9.]*"' | head -1 | cut -d'"' -f4)
+curl -fsSLO "https://nodejs.org/dist/${NODE_VER}/node-${NODE_VER}-linux-x64.tar.xz"
+sudo mkdir -p /opt/node22
+sudo tar -xJf "node-${NODE_VER}-linux-x64.tar.xz" -C /opt/node22 --strip-components=1
+/opt/node22/bin/node -v   # must be >= v22.22.3
+```
+
+Then deploy:
 
 ```bash
 # Confirm the port is free before starting the service
@@ -95,9 +108,12 @@ ss -ltnp | grep -E ':(3000|3001|3002|7000|8000)\b'
 sudo mkdir -p /var/www/premiumlinkdebrid_frontend
 sudo git clone https://github.com/kleyton885/premiumlinkdebrid_frontend.git /var/www/premiumlinkdebrid_frontend
 cd /var/www/premiumlinkdebrid_frontend
+export PATH=/opt/node22/bin:$PATH   # prevents npm from picking up nvm's Node 20
+node -v && npm -v
 npm ci
 cp .env.example .env   # NITRO_PORT=3002 e NUXT_BACKEND_URL=https://api.premiumlinkdebrid.xyz
 npm run build
+sudo chown -R www-data:www-data /var/www/premiumlinkdebrid_frontend
 
 sudo cp deploy/premiumlinkdebrid-frontend.service /etc/systemd/system/
 sudo systemctl daemon-reload
