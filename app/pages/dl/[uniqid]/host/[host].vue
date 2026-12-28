@@ -46,8 +46,23 @@
   })
 
   const route = useRoute()
+  const config = useRuntimeConfig()
   const uniqid = computed(() => String(route.params.uniqid || ''))
   const host = computed(() => String(route.params.host || ''))
+
+  const downloadDomain = computed(() => String(config.public.downloadDomain || 'premiumlinkdebrid.xyz')
+    .replace(/^https?:\/\//, '')
+    .replace(/\/+$/, ''))
+
+  // The seedbox validates the browser that generated the link, so the poll must
+  // come from the visitor's browser instead of the Nitro server.
+  const pollUrl = computed(() => {
+    if (!/^(?:srv[a-z0-9]*|tr-\d+)$/i.test(host.value) || !/^[a-z0-9]{1,64}$/i.test(uniqid.value)) {
+      return ''
+    }
+
+    return `https://${host.value.toLowerCase()}.${downloadDomain.value}/getDownloadLink2.php?id=${encodeURIComponent(uniqid.value)}`
+  })
 
   const info = ref<DownloadInfo | null>(null)
   const state = ref<DownloadState>('searching')
@@ -166,9 +181,17 @@
   async function load () {
     if (!active) return
 
+    if (!pollUrl.value) {
+      state.value = 'invalid'
+      errorTitle.value = errorTitleFor('invalid')
+      error.value = 'Invalid ID or Expired Link'
+      stopPolling()
+      return
+    }
+
     try {
       const res = await $fetch<DownloadInfo & { success?: boolean }>(
-        `/api/download/${encodeURIComponent(host.value)}/${encodeURIComponent(uniqid.value)}`,
+        pollUrl.value,
         { ignoreResponseError: true },
       )
 

@@ -103,6 +103,22 @@ interface ProxyJsonOptions {
   forwardClientIp?: boolean
 }
 
+function clientBrowserHeaders (event: H3Event): Record<string, string> {
+  const headers: Record<string, string> = {}
+  const userAgent = getHeader(event, 'user-agent')
+  const acceptLanguage = getHeader(event, 'accept-language')
+
+  if (userAgent) {
+    headers['user-agent'] = userAgent
+  }
+
+  if (acceptLanguage) {
+    headers['accept-language'] = acceptLanguage
+  }
+
+  return headers
+}
+
 export async function proxyJson (event: H3Event, url: string, options: ProxyJsonOptions = {}) {
   setResponseHeader(event, 'cache-control', 'no-store')
 
@@ -113,6 +129,7 @@ export async function proxyJson (event: H3Event, url: string, options: ProxyJson
       body: options.body as Record<string, unknown> | undefined,
       headers: {
         accept: 'application/json',
+        ...clientBrowserHeaders(event),
         ...(options.forwardClientIp === false ? {} : clientIpHeaders(event)),
         ...options.headers,
       },
