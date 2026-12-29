@@ -20,7 +20,7 @@ function isTorrent (value: string): boolean {
 export default defineEventHandler(async event => {
   const config = useRuntimeConfig(event)
   const siteUrl = String(config.public.siteUrl || 'https://www.premiumlinkdebrid.xyz').replace(/\/+$/, '')
-  const paths = new Set<string>(['/'])
+  const paths = new Set<string>(['/', '/about', '/contact', '/terms', '/privacy'])
 
   try {
     const res = await $fetch<{ data?: ApiHoster[] }>(
