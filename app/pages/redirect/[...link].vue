@@ -64,7 +64,12 @@
     return null
   })
 
+  // The decoded target is the page we send the visitor to after the countdown.
+  // If it is our own /dl/{uniqid}/host/{srv} page, this is the final step.
+  const isFinalTarget = computed(() => /\/dl\/[a-z0-9]+\/host\/[a-z0-9]+\/?$/i.test(target.value))
+
   const subtitle = computed(() => {
+    if (isFinalTarget.value) return 'Ready to download'
     if (currentStep.value <= 0) return 'Preparing your redirect…'
     return totalSteps.value
       ? `Step ${currentStep.value} / ${totalSteps.value}`
@@ -72,10 +77,7 @@
   })
 
   const nextActionLabel = computed(() => {
-    if (totalSteps.value && currentStep.value >= totalSteps.value) {
-      return 'Continue to download'
-    }
-    return 'Continue to next step'
+    return isFinalTarget.value ? 'Continue to download' : 'Continue to next step'
   })
 
   function decodeTarget (raw: string): string {
