@@ -44,7 +44,7 @@
   const downloadPage = computed(() => normalizeDlLinkPage(result.value?.dl_link_page || result.value?.adsLink))
   const isExternal = computed(() => isExternalUrl(downloadPage.value))
   const adsCount = computed(() => {
-    const value = Number(result.value?.adsCount)
+    const value = Number(result.value?.adsCount ?? result.value?.ads)
     return Number.isFinite(value) && value > 0 ? value : 0
   })
   const fileSize = computed(() => prettyBytes(result.value?.psize))

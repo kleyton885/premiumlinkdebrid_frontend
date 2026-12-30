@@ -1,6 +1,12 @@
 <script lang="ts" setup>
   interface AdsLinkInfo {
     step?: number
+    total?: number
+    total_steps?: number
+    totalSteps?: number
+    ads_count?: number
+    adsCount?: number
+    steps?: number
     filename?: string
     filesize?: number | string
     original_link?: string
@@ -29,9 +35,47 @@
 
   const formatBytes = prettyBytes
 
+  const currentStep = computed(() => {
+    const step = Number(info.value?.step)
+    return Number.isFinite(step) && step > 0 ? step : 0
+  })
+
+  // The backend may expose the total number of ad steps under different keys.
+  // When it is not available, no total is shown instead of a guessed "/ 5".
+  const totalSteps = computed<number | null>(() => {
+    const candidates = [
+      route.query.total,
+      route.query.steps,
+      info.value?.total,
+      info.value?.total_steps,
+      info.value?.totalSteps,
+      info.value?.ads_count,
+      info.value?.adsCount,
+      info.value?.steps,
+    ]
+
+    for (const candidate of candidates) {
+      const value = Number(candidate)
+      if (Number.isFinite(value) && value > 0 && value >= currentStep.value) {
+        return value
+      }
+    }
+
+    return null
+  })
+
   const subtitle = computed(() => {
-    const step = Number(info.value?.step) || 0
-    return step > 0 ? `Step ${step} / 5` : 'Preparing your redirect…'
+    if (currentStep.value <= 0) return 'Preparing your redirect…'
+    return totalSteps.value
+      ? `Step ${currentStep.value} / ${totalSteps.value}`
+      : `Step ${currentStep.value}`
+  })
+
+  const nextActionLabel = computed(() => {
+    if (totalSteps.value && currentStep.value >= totalSteps.value) {
+      return 'Continue to download'
+    }
+    return 'Continue to next step'
   })
 
   function decodeTarget (raw: string): string {
@@ -225,7 +269,7 @@
               variant="flat"
               @click="goNext"
             >
-              Continue to next step
+              {{ nextActionLabel }}
             </v-btn>
           </div>
         </template>

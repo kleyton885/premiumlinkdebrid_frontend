@@ -6,6 +6,7 @@ export interface GeneratedLinkResult {
   hostDomain?: string
   adsLink?: string
   adsCount?: number | string
+  ads?: number | string
   u?: string
   errorMessage?: string
 }
